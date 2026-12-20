@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c62839">
+<meta name="description" content="LifeLine - Blood Donor and Camp Manager. Register donors, run donation camps, track blood stock and issue blood to hospitals.">
+<title>LifeLine · Blood Donor &amp; Camp Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%235a0f1b'/%3E%3Cpath d='M32 10C32 10 45 24.5 45 34.5A13 13 0 0 1 19 34.5C19 24.5 32 10 32 10Z' fill='%23c62839'/%3E%3Cpath d='M21 36h6l3-5 4 9 3-6h6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--red:#c62839;--red2:#a81f2e;--dark:#5a0f1b;--rose:#fceaea;--ink:#23232b;--mut:#6b6b76;--line:#efd6d9;--bg:#fff8f6;--card:#fff;--ok:#1e8e3e;--okbg:#e2f4e7;--warn:#b7791f;--warnbg:#fff1d6;--bad:#b42318;--badbg:#fde3e3;--r:14px;--sh:0 2px 10px rgba(90,15,27,.08)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:17px;color:var(--dark)}
+a{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px 110px}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--red);box-shadow:var(--sh);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{display:block;font-size:18px;color:var(--dark);letter-spacing:.2px;line-height:1.1}
+.brand small{display:block;color:var(--mut);font-size:11.5px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;min-height:42px}
+.btn:hover{background:var(--red2)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.light{background:var(--rose);color:var(--dark)}
+.btn.light:hover{background:#f7d6d8}
+.btn.ghost{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btn.sm{padding:6px 11px;min-height:34px;font-size:13.5px;border-radius:9px}
+.btn.icon{padding:8px;min-height:38px;min-width:38px}
+.btn.danger{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.card>h2{margin-bottom:10px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(135deg,var(--red),var(--dark));color:#fff;border-radius:18px;padding:26px 22px;margin:0 0 14px;box-shadow:var(--sh)}
+.hero h1{font-size:28px;margin-bottom:8px}
+.hero p{margin:0 0 14px;opacity:.95;max-width:520px}
+.hero .btn{background:#fff;color:var(--red)}
+.hero svg{flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:28px;color:var(--dark);line-height:1.1}
+.stat span{color:var(--mut);font-size:13px}
+.stat small{display:block;margin-top:2px;color:var(--ok);font-size:12.5px}
+.stockgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.sg{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;position:relative;overflow:hidden}
+.sg .g{font-weight:800;font-size:20px;color:var(--dark)}
+.sg .u{font-size:26px;font-weight:700;line-height:1.1}
+.sg .u small{font-size:12px;font-weight:500;color:var(--mut)}
+.sg .bar{height:6px;border-radius:4px;background:#f2e4e5;margin:8px 0 6px;overflow:hidden}
+.sg .bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.sg.low .bar i{background:#e8a33d}.sg.empty .bar i{background:#c9c9d1}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.low{background:var(--warnbg);color:var(--warn)}.chip.empty{background:#ececf1;color:#5b5b66}
+.chip.open{background:var(--okbg);color:var(--ok)}.chip.closed{background:#ececf1;color:#5b5b66}
+.badge{display:inline-block;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.wait{background:var(--warnbg);color:var(--warn)}.badge.young,.badge.old{background:var(--badbg);color:var(--bad)}
+.badge.self{background:#e8eefc;color:#2848a6;margin-left:6px}
+label{display:block;font-size:13px;font-weight:600;color:var(--dark);margin:0 0 10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 11px;border:1.5px solid #e3c6c9;border-radius:10px;background:#fff;min-height:42px}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{outline:3px solid rgba(198,40,57,.28);border-color:var(--red)}
+input[type=checkbox]{display:inline-block;width:auto;min-height:0;margin:0 8px 0 0;vertical-align:middle}
+.cb{font-weight:500;font-size:13.5px;color:var(--ink)}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.hint{min-height:22px;margin:2px 0 10px;font-size:13.5px;font-weight:600}
+.hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}.hint.mut{color:var(--mut);font-weight:500}
+.ferr{color:var(--bad);font-size:13.5px;font-weight:600;margin:0 0 8px;min-height:0}
+.muted{color:var(--mut);font-size:13px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.toolbar label{margin:0;flex:1;min-width:140px}
+.dcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 9px}
+.dcard .info{flex:1;min-width:0}
+.dcard .info b{word-break:break-word}
+.dcard .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.acts{display:flex;gap:6px}
+.gtag{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.ga{background:#c62839}.gb{background:#2563b8}.gab{background:#7b3fb3}.go{background:#1e8e3e}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--dark);color:#fff;text-align:left;padding:8px 10px;font-size:12.5px;white-space:nowrap}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:nth-child(even){background:#fdf3f3}
+.camp{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 9px}
+.empty-note{color:var(--mut);text-align:center;padding:22px 8px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;max-width:1040px;margin:0 auto}
+.nav a{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--dark);font-weight:600;white-space:nowrap}
+.nav a.on{background:var(--red);color:#fff}
+.nav a:hover:not(.on){background:var(--rose)}
+.tabbar{display:none}
+.bars .bl{display:grid;grid-template-columns:42px 1fr 34px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
+.bars .bt{height:14px;background:#f2e4e5;border-radius:7px;overflow:hidden}
+.bars .bt i{display:block;height:100%;background:var(--red);border-radius:7px}
+.cm{border-collapse:separate;border-spacing:3px;width:auto;margin:6px auto;font-size:12px}
+.cm th{background:transparent;color:var(--dark);padding:2px 4px;text-align:center}
+.cm td{width:30px;height:30px;text-align:center;border:0;border-radius:6px;background:#f7efef;padding:0;color:#bbb}
+.cm td.y{background:#dff3e4;color:var(--ok);font-weight:800}
+.cm td.me{outline:2px solid var(--red)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(35,35,43,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal .box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal .mh h2{font-size:18px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;flex-direction:column;gap:8px;width:min(92vw,440px);pointer-events:none}
+.toast{pointer-events:auto;padding:11px 14px;border-radius:12px;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:in .2s ease}
+.toast.ok{background:var(--ok)}.toast.err{background:var(--bad)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.loading{padding:60px 0;text-align:center;color:var(--mut)}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;padding:8px 14px 30px}
+.steps{padding-left:20px}.steps li{margin:6px 0}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f6eeee;border-radius:5px;padding:1px 5px;font-size:13px}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:700;color:var(--dark);cursor:pointer}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+@media (max-width:820px){
+ .nav{display:none}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:3px solid var(--red);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(90,15,27,.12)}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;text-decoration:none;color:var(--mut);font-size:10.5px;font-weight:600;border-radius:10px}
+ .tabbar a.on{color:var(--red);background:var(--rose)}
+ .hero{flex-direction:column;text-align:center;padding:22px 16px}.hero h1{font-size:24px}
+ .hero svg{order:-1;width:84px;height:84px}
+ .dcard .side{align-items:flex-end}
+ .hide-m{display:none}
+}
+@media (min-width:821px){
+ .modal{align-items:center;padding:20px}.modal .box{border-radius:18px}
+ #toasts{bottom:24px}.wrap{padding-bottom:40px}
+}
+@media print{
+ .top,.nav,.tabbar,.no-print,#toasts,.btn,.toolbar{display:none!important}
+ body{background:#fff}.card{box-shadow:none;break-inside:avoid}.wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Loading LifeLine…</div></div>
+<div id="modal"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>
+(() => {
+'use strict';
+
+/* =====================  1. CONFIG  =====================
+   Supabase Project URL and anon public key (already filled in).
+   If you ever leave them empty, a setup screen asks for them.    */
+const CONFIG = {
+  url: "https://vxecmkmqvkshbhxthlht.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4ZWNta21xdmtzaGJoeHRobGh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTk0NjksImV4cCI6MjEwMjAzNTQ2OX0.3jUwEmw6PYbQ23nEuZQq5jpYzEQHud-_9q1yymmlFys"   // anon public key (safe for websites; data is protected by Row Level Security)
+};
+const LSK = "lifeline_cfg_v1";
+
+/* =====================  2. RULES & HELPERS  ===================== */
+const GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+const RULE = { minAge: 16, donateAge: 18, maxAge: 65, gap: 90, minHb: 12.5, low: 2 };
+const RECEIVE_FROM = {
+  'A+':['A+','A-','O+','O-'], 'A-':['A-','O-'], 'B+':['B+','B-','O+','O-'], 'B-':['B-','O-'],
+  'AB+':['A+','A-','B+','B-','AB+','AB-','O+','O-'], 'AB-':['A-','B-','AB-','O-'], 'O+':['O+','O-'], 'O-':['O-']
+};
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => iso(new Date());
+const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = s => s ? pd(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const sum = (a, f) => a.reduce((t, x) => t + Number(f(x) || 0), 0);
+function ageOf(b) { const t = new Date(), d = pd(b); let a = t.getFullYear() - d.getFullYear(); if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) a--; return a; }
+const daysSince = s => Math.round((pd(todayISO()) - pd(s)) / 86400000);
+function addYears(s, n) { const d = pd(s); d.setFullYear(d.getFullYear() + n); return iso(d); }
+const level = u => u <= 0 ? { k: 'empty', t: 'EMPTY' } : u < RULE.low ? { k: 'low', t: 'LOW' } : { k: 'ok', t: 'OK' };
+const gcls = g => 'g' + (g.startsWith('AB') ? 'ab' : g[0].toLowerCase());
+
+function eligibility(d) {
+  const age = ageOf(d.birth_date);
+  if (age < RULE.donateAge) return { ok: false, kind: 'young', label: `Age ${age}`, note: `${d.full_name} is ${age} years old. Can donate from ${fmt(addYears(d.birth_date, RULE.donateAge))}.` };
+  if (age > RULE.maxAge) return { ok: false, kind: 'old', label: 'Age limit', note: `${d.full_name} is ${age} years old. Donation is allowed up to age ${RULE.maxAge}.` };
+  if (d.last_donation) {
+    const days = daysSince(d.last_donation);
+    if (days < RULE.gap) return { ok: false, kind: 'wait', label: `Wait ${RULE.gap - days}d`, note: `${d.full_name} donated ${days} days ago. Please wait ${RULE.gap - days} more day(s).` };
+    return { ok: true, kind: 'ok', label: 'Eligible', note: `${d.full_name} can donate (last donation ${days} days ago).` };
+  }
+  return { ok: true, kind: 'ok', label: 'Eligible', note: `${d.full_name} can donate (never donated before).` };
+}
+
+/* ---- safe HTML templates: every value is escaped unless wrapped in raw() ---- */
+class Raw { constructor(v) { this.v = v; } }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const part = v => v instanceof Raw ? v.v : Array.isArray(v) ? v.map(part).join('') : esc(v);
+const html = (s, ...v) => new Raw(s.reduce((o, x, i) => o + x + (i < v.length ? part(v[i]) : ''), ''));
+const raw = s => new Raw(s);
+const put = (el, r) => { el.innerHTML = (r instanceof Raw || Array.isArray(r)) ? part(r) : String(r); };
+
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.6 3.5 2.4 3.5 5.6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  drop: '<path d="M12 3s6.5 7 6.5 11.2A6.5 6.5 0 0 1 5.5 14.2C5.5 10 12 3 12 3z"/>',
+  bank: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  team: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const icon = (k, sz = 20) => raw(`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`);
+const logo = (s = 36) => raw(`<svg width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="LifeLine logo"><circle cx="32" cy="32" r="31" fill="#5a0f1b"/><circle cx="32" cy="32" r="27.5" fill="#fff"/><circle cx="32" cy="32" r="24" fill="#fceaea"/><path d="M32 10C32 10 45 24.5 45 34.5A13 13 0 0 1 19 34.5C19 24.5 32 10 32 10Z" fill="#c62839"/><path d="M21 36h6l3-5 4 9 3-6h6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+const groupOpts = (sel = '') => GROUPS.map(g => html`<option value="${g}" ${g === sel ? raw('selected') : ''}>${g}</option>`);
+
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), type === 'err' ? 6500 : 3800);
+}
+
+/* =====================  3. STATE & DATABASE LAYER  ===================== */
+let sb = null;
+const S = { cfg: null, session: null, staff: false, stock: [], donors: [], camps: [], donations: [], issues: [], team: [],
+            route: 'dashboard', f: { q: '', group: '', elig: false, donCamp: '' } };
+
+function friendly(e) {
+  const m = (e && e.message) ? e.message : 'Something went wrong.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Cannot reach the database. Check your internet connection.';
+  return m;
+}
+async function guard(res) {
+  if (res.error) {
+    const m = friendly(res.error);
+    if (/jwt|token.*expired/i.test(m)) { await sb.auth.signOut(); }
+    throw new Error(m);
+  }
+  return res.data;
+}
+const rpc = async (name, args = {}) => guard(await sb.rpc(name, args));
+async function fetchAll(table, orders) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    let q = sb.from(table).select('*').range(from, from + 999);
+    for (const [c, asc] of orders) q = q.order(c, { ascending: asc });
+    const data = await guard(await q);
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out;
+}
+async function loadAll() {
+  const [stock, donors, camps, donations, issues] = await Promise.all([
+    fetchAll('ll_blood_stock', [['blood_group', true]]), fetchAll('ll_donors', [['donor_id', true]]),
+    fetchAll('ll_camps', [['camp_date', false], ['camp_id', false]]), fetchAll('ll_donations', [['donation_id', false]]),
+    fetchAll('ll_issues', [['issue_id', false]])]);
+  const order = Object.fromEntries(GROUPS.map((g, i) => [g, i]));
+  stock.sort((a, b) => order[a.blood_group] - order[b.blood_group]);
+  Object.assign(S, { stock, donors, camps, donations, issues });
+}
+const donorMap = () => Object.fromEntries(S.donors.map(d => [d.donor_id, d]));
+const campMap = () => Object.fromEntries(S.camps.map(c => [c.camp_id, c]));
+
+/* =====================  4. SCREENS: SETUP, PUBLIC, LOGIN  ===================== */
+function footer() {
+  return html`<div class="foot">Built by <b>Nitish Yadav</b> · Nylab ${S.cfg && !CONFIG.url ? html` · <a href="#" data-act="reset-cfg">Change database</a>` : ''}</div>`;
+}
+
+function renderSetup(msg) {
+  put($('#app'), html`
+  <header class="top"><div class="brand">${logo()}<div><b>LifeLine</b><small>Blood Donor &amp; Camp Manager</small></div></div></header>
+  <main class="wrap">
+    <section class="card"><h2>Connect your Supabase database</h2>
+      ${msg ? html`<p class="ferr">${msg}</p>` : ''}
+      <ol class="steps">
+        <li>Create a free project at <b>supabase.com</b>.</li>
+        <li>Open <b>SQL Editor</b>, paste the whole file <code>supabase_setup.sql</code> and press <b>Run</b>.</li>
+        <li>Open <b>Project Settings → API</b> and copy the <b>Project URL</b> and the <b>anon public</b> key.</li>
+        <li>Paste them below (they are saved only in this browser) and press Connect.</li>
+      </ol>
+      <form data-form="setup">
+        <label>Project URL<input name="url" type="url" inputmode="url" placeholder="https://xxxxxxxx.supabase.co" required></label>
+        <label>anon public key<input name="key" type="text" autocomplete="off" placeholder="eyJ..." required></label>
+        <p class="muted">Never paste the <b>service_role</b> key here. Only the anon key is safe for a website.</p>
+        <div class="ferr"></div>
+        <button class="btn" type="submit">Connect</button>
+      </form>
+    </section>
+  </main>${footer()}`);
+}
+
+function renderPublic() {
+  put($('#app'), html`
+  <header class="top"><div class="brand">${logo()}<div><b>LifeLine</b><small>Blood Donor &amp; Camp Manager</small></div></div>
+    <div class="row"><button class="btn light" data-act="login">Organiser login</button></div></header>
+  <main class="wrap">
+    <section class="hero"><div><h1>Donate blood. Save lives.</h1>
+      <p>Every unit of blood comes from a voluntary donor. Register in one minute and the camp team will contact you when you can donate.</p>
+      <a class="btn" href="#register" data-act="scroll-register">Become a donor</a></div>${logo(120)}</section>
+    <section class="card"><div class="row"><h2 class="grow">Blood available now</h2><button class="btn light sm" data-act="reload-public">${icon('refresh', 16)} Refresh</button></div>
+      <div id="pubStock" class="stockgrid"><div class="muted">Loading…</div></div></section>
+    <section class="card" id="register"><h2>Become a donor</h2>
+      <p class="muted">You can register from age ${RULE.minAge}. Blood can be donated from age ${RULE.donateAge} to ${RULE.maxAge}, with at least ${RULE.gap} days between donations.</p>
+      ${donorForm('public-register', null)}
+    </section>
+  </main>${footer()}`);
+  loadPublicStock();
+}
+
+async function loadPublicStock() {
+  const box = $('#pubStock'); if (!box) return;
+  try {
+    const rows = await rpc('ll_public_stock');
+    put(box, rows.map(r => { const l = level(r.units_available); const w = Math.min(100, r.units_available * 12);
+      return html`<div class="sg ${l.k}"><div class="g">${r.blood_group}</div><div class="u">${r.units_available} <small>unit${r.units_available === 1 ? '' : 's'}</small></div><div class="bar"><i style="width:${w}%"></i></div><span class="chip ${l.k}">${l.t}</span></div>`; }));
+  } catch (e) { put(box, html`<div class="ferr">${e.message}<br><span class="muted">Did you run <code>supabase_setup.sql</code>?</span></div>`); }
+}
+
+function openModal(title, body) {
+  put($('#modal'), html`<div class="modal" data-act="modal-bg"><div class="box" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="mh"><h2>${title}</h2><button class="btn light icon" data-act="close-modal" aria-label="Close">${icon('x')}</button></div>${body}</div></div>`);
+  const f = $('#modal input:not([type=hidden]),#modal select'); if (f) f.focus();
+}
+const closeModal = () => { $('#modal').innerHTML = ''; };
+
+function loginModal(tab = 'in') {
+  openModal(tab === 'in' ? 'Organiser sign in' : 'Create account', html`
+    <div class="tabs"><button class="${tab === 'in' ? 'on' : ''}" data-act="login-tab" data-tab="in">Sign in</button><button class="${tab === 'up' ? 'on' : ''}" data-act="login-tab" data-tab="up">Create account</button></div>
+    <form data-form="${tab === 'in' ? 'signin' : 'signup'}">
+      <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input name="password" type="password" minlength="6" autocomplete="${tab === 'in' ? 'current-password' : 'new-password'}" required></label>
+      ${tab === 'up' ? html`<p class="muted">After creating the account, the owner e-mail can press “Claim organiser access”. Other people must be added by an organiser.</p>` : ''}
+      <div class="ferr"></div>
+      <button class="btn" type="submit" style="width:100%">${tab === 'in' ? 'Sign in' : 'Create account'}</button>
+    </form>`);
+}
+
+function renderPending() {
+  put($('#app'), html`
+  <header class="top"><div class="brand">${logo()}<div><b>LifeLine</b><small>Blood Donor &amp; Camp Manager</small></div></div>
+    <button class="btn light" data-act="logout">${icon('out', 18)} Sign out</button></header>
+  <main class="wrap"><section class="card"><h2>Waiting for organiser access</h2>
+    <p>You are signed in as <b>${S.session.user.email}</b>, but this account is not an organiser yet.</p>
+    <p>If you are the owner of this website, press the button below to unlock organiser access. Otherwise ask an organiser to add your e-mail in the <b>Team</b> page.</p>
+    <button class="btn" data-act="claim">Claim organiser access</button></section></main>${footer()}`);
+}
+
+/* =====================  5. STAFF SHELL  ===================== */
+const NAV = [['dashboard', 'Home', 'home'], ['donors', 'Donors', 'users'], ['camps', 'Camps', 'cal'], ['donate', 'Donate', 'drop'], ['bank', 'Blood Bank', 'bank'], ['reports', 'Reports', 'chart']];
+
+function renderShell() {
+  put($('#app'), html`
+  <header class="top"><div class="brand">${logo()}<div><b>LifeLine</b><small class="hide-m">${S.session.user.email}</small></div></div>
+    <div class="row no-print">
+      <button class="btn light icon" data-act="refresh" title="Refresh" aria-label="Refresh">${icon('refresh')}</button>
+      <a class="btn light icon" href="#team" title="Team" aria-label="Team">${icon('team')}</a>
+      <button class="btn light icon" data-act="logout" title="Sign out" aria-label="Sign out">${icon('out')}</button></div></header>
+  <nav class="nav" aria-label="Main">${NAV.map(([k, t, i]) => html`<a href="#${k}" class="${S.route === k ? 'on' : ''}">${icon(i, 18)} ${t}</a>`)}</nav>
+  <main class="wrap" id="view"></main>
+  <nav class="tabbar" aria-label="Main">${NAV.map(([k, t, i]) => html`<a href="#${k}" class="${S.route === k ? 'on' : ''}">${icon(i, 21)}<span>${t}</span></a>`)}</nav>
+  ${footer()}`);
+  renderView();
+}
+
+function renderView() {
+  const v = $('#view'); if (!v) return;
+  const views = { dashboard: vDashboard, donors: vDonors, camps: vCamps, donate: vDonate, bank: vBank, reports: vReports, team: vTeam };
+  put(v, (views[S.route] || vDashboard)());
+  if (S.route === 'donate') hintDonation();
+  if (S.route === 'bank') { hintIssue(); drawCompat(); }
+  if (S.route === 'team') loadTeam();
+}
+
+/* ---------- Dashboard ---------- */
+function vDashboard() {
+  const units = sum(S.stock, s => s.units_available), issued = sum(S.issues, i => i.units);
+  const open = S.camps.filter(c => c.status === 'Open'), elig = S.donors.filter(d => eligibility(d).ok).length;
+  const dm = donorMap(), cm = campMap(), max = Math.max(1, ...S.stock.map(s => s.units_available));
+  const alerts = S.stock.filter(s => s.units_available < RULE.low);
+  return html`
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="stat"><b>${S.donors.length}</b><span>Registered donors</span><small>${elig} can donate today</small></div>
+    <div class="stat"><b>${open.length}</b><span>Open camps</span></div>
+    <div class="stat"><b>${units}</b><span>Units in stock</span></div>
+    <div class="stat"><b>${issued}</b><span>Units issued</span></div>
+  </div>
+  <div class="grid g2">
+    <section class="card"><h2>Blood stock</h2><div class="bars">${S.stock.map(s => html`<div class="bl"><b>${s.blood_group}</b><div class="bt"><i style="width:${s.units_available / max * 100}%"></i></div><span>${s.units_available}</span></div>`)}</div>
+      ${alerts.length ? html`<p class="hint bad">Needs donors: ${alerts.map(a => html`<span class="chip ${level(a.units_available).k}">${a.blood_group}</span> `)}</p>` : html`<p class="hint ok">All groups have enough stock.</p>`}
+      <a class="btn light sm" href="#bank">Open blood bank</a></section>
+    <section class="card"><h2>Open camps</h2>
+      ${open.length ? open.slice(0, 5).map(c => html`<div class="camp"><div><b>${c.camp_name}</b><div class="muted">${fmt(c.camp_date)} · ${c.venue}</div></div><a class="btn sm" href="#donate" data-act="pick-camp" data-id="${c.camp_id}">Record donation</a></div>`)
+        : html`<div class="empty-note">No open camp. <a href="#camps">Create one</a>.</div>`}</section>
+  </div>
+  <section class="card"><h2>Recent donations</h2>
+    ${S.donations.length ? html`<div class="scroll"><table><thead><tr><th>Date</th><th>Donor</th><th>Group</th><th>Camp</th><th>Hb</th></tr></thead><tbody>
+      ${S.donations.slice(0, 6).map(x => { const d = dm[x.donor_id] || {}, c = cm[x.camp_id] || {}; return html`<tr><td>${fmt(x.donated_on)}</td><td>${d.full_name}</td><td>${d.blood_group}</td><td>${c.camp_name}</td><td>${x.hb_level}</td></tr>`; })}
+    </tbody></table></div>` : html`<div class="empty-note">No donation recorded yet.</div>`}</section>`;
+}
+
+/* ---------- Donors ---------- */
+function donorForm(kind, d) {
+  const edit = kind === 'edit-donor';
+  const hasDon = edit && S.donations.some(x => x.donor_id === d.donor_id);
+  return html`<form data-form="${kind}" autocomplete="off">
+    ${edit ? html`<input type="hidden" name="id" value="${d.donor_id}">` : ''}
+    <div class="form2">
+      <label>Full name<input name="name" maxlength="60" required value="${d ? d.full_name : ''}"></label>
+      <label>Blood group${hasDon ? html`<input value="${d.blood_group}" disabled><input type="hidden" name="group" value="${d.blood_group}">` : html`<select name="group" required><option value="">Select…</option>${groupOpts(d ? d.blood_group : '')}</select>`}</label>
+      <label>Phone (10 digits)<input name="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required value="${d ? d.phone : ''}"></label>
+      <label>City<input name="city" maxlength="40" required value="${d ? d.city : ''}"></label>
+      <label>Date of birth<input name="birth" type="date" max="${todayISO()}" required value="${d ? d.birth_date : ''}"></label>
+      <label>Last donated on <span class="muted">(optional)</span><input name="last" type="date" max="${todayISO()}" value="${d && d.last_donation ? d.last_donation : ''}"></label>
+    </div>
+    ${kind === 'public-register' ? html`<label class="cb"><input type="checkbox" name="consent" required> I agree that the camp organisers may contact me about blood donation.</label>` : ''}
+    <div class="ferr"></div>
+    <button class="btn" type="submit">${edit ? 'Save changes' : kind === 'public-register' ? 'Register as donor' : 'Add donor'}</button>
+  </form>`;
+}
+
+function filteredDonors() {
+  const q = S.f.q.trim().toLowerCase();
+  return S.donors.filter(d => (!q || `${d.full_name} ${d.city} ${d.phone} ${d.blood_group}`.toLowerCase().includes(q)) &&
+    (!S.f.group || d.blood_group === S.f.group) && (!S.f.elig || eligibility(d).ok))
+    .sort((a, b) => a.full_name.localeCompare(b.full_name));
+}
+function donorCards() {
+  const rows = filteredDonors();
+  if (!rows.length) return html`<div class="empty-note">${S.donors.length ? 'No donor matches your search.' : 'No donor yet. Press “Add donor” to enter your first real record.'}</div>`;
+  return html`<p class="muted">${rows.length} donor${rows.length === 1 ? '' : 's'}</p>${rows.map(d => { const e = eligibility(d);
+    return html`<article class="dcard"><div class="gtag ${gcls(d.blood_group)}">${d.blood_group}</div>
+      <div class="info"><b>${d.full_name}</b> <span class="muted">· ${ageOf(d.birth_date)} yrs · ${d.city}</span>
+        <div class="muted"><a href="tel:${d.phone}">${d.phone}</a> · Last donation: ${fmt(d.last_donation)}</div></div>
+      <div class="side"><div><span class="badge ${e.kind}">${e.label}</span>${d.source === 'public' ? html`<span class="badge self">Self-registered</span>` : ''}</div>
+        <div class="acts"><button class="btn light sm" data-act="edit-donor" data-id="${d.donor_id}">Edit</button><button class="btn light sm" data-act="del-donor" data-id="${d.donor_id}">Remove</button></div></div></article>`; })}`;
+}
+function refreshDonorList() { const b = $('#donorList'); if (b) put(b, donorCards()); }
+
+function vDonors() {
+  return html`
+  <div class="row" style="margin-bottom:12px"><h2 class="grow" style="font-size:20px">Donors</h2>
+    <button class="btn light sm no-print" data-act="export" data-what="donors">Export CSV</button>
+    <button class="btn" data-act="add-donor">${icon('plus', 18)} Add donor</button></div>
+  <div class="card"><div class="toolbar">
+    <label>Search<input data-filter="q" type="search" placeholder="Name, city, phone…" value="${S.f.q}"></label>
+    <label style="max-width:150px">Blood group<select data-filter="group"><option value="">All</option>${groupOpts(S.f.group)}</select></label>
+    <label class="cb" style="flex:none;min-width:0;padding-bottom:10px"><input type="checkbox" data-filter="elig" ${S.f.elig ? raw('checked') : ''}>Can donate today</label></div>
+    <div id="donorList">${donorCards()}</div></div>`;
+}
+
+/* ---------- Camps ---------- */
+function vCamps() {
+  const cnt = {}; S.donations.forEach(x => cnt[x.camp_id] = (cnt[x.camp_id] || 0) + 1);
+  return html`
+  <div class="row" style="margin-bottom:12px"><h2 class="grow" style="font-size:20px">Donation camps</h2>
+    <button class="btn" data-act="add-camp">${icon('plus', 18)} New camp</button></div>
+  ${S.camps.length ? S.camps.map(c => { const n = cnt[c.camp_id] || 0; return html`
+    <div class="camp"><div><b>${c.camp_name}</b> <span class="chip ${c.status.toLowerCase()}">${c.status}</span>
+      <div class="muted">${fmt(c.camp_date)} · ${c.venue} · ${n} donation${n === 1 ? '' : 's'}</div></div>
+      <div class="acts">${c.status === 'Open' ? html`<a class="btn sm" href="#donate" data-act="pick-camp" data-id="${c.camp_id}">Record donation</a>` : ''}
+        <a class="btn light sm" href="#donate" data-act="camp-donations" data-id="${c.camp_id}">Donations</a>
+        ${c.status === 'Open' ? html`<button class="btn light sm" data-act="close-camp" data-id="${c.camp_id}">Close camp</button>` : ''}
+        ${n === 0 ? html`<button class="btn light sm" data-act="del-camp" data-id="${c.camp_id}">Delete</button>` : ''}</div></div>`; })
+    : html`<div class="card empty-note">No camp yet. Press “New camp” to create your first one.</div>`}`;
+}
+
+/* ---------- Donate (record a donation) ---------- */
+function resolveDonor(text) {
+  const m = /#(\d+)\s*$/.exec(text || ''); if (m) return S.donors.find(d => d.donor_id === Number(m[1])) || null;
+  const t = (text || '').trim().toLowerCase(); if (!t) return null;
+  const hit = S.donors.filter(d => d.full_name.toLowerCase() === t); return hit.length === 1 ? hit[0] : null;
+}
+function vDonate() {
+  const open = S.camps.filter(c => c.status === 'Open'), dm = donorMap(), cm = campMap();
+  const list = S.donations.filter(x => !S.f.donCamp || String(x.camp_id) === S.f.donCamp);
+  return html`
+  <h2 style="font-size:20px;margin-bottom:12px">Record a donation</h2>
+  <form class="card" data-form="donation" autocomplete="off">
+    <div class="form2">
+      <label>Camp<select name="camp" required>${open.length ? open.map(c => html`<option value="${c.camp_id}" ${String(c.camp_id) === String(S.pickCamp) ? raw('selected') : ''}>${c.camp_name} · ${fmt(c.camp_date)}</option>`) : html`<option value="">No open camp</option>`}</select></label>
+      <label>Donor<input name="donor" list="donorsDL" placeholder="Type a name or #ID" required></label>
+      <label>Haemoglobin (g/dL)<input name="hb" type="number" step="0.1" min="5" max="20" inputmode="decimal" required></label>
+    </div>
+    <datalist id="donorsDL">${S.donors.map(d => html`<option value="${d.full_name} · ${d.blood_group} · #${d.donor_id}"></option>`)}</datalist>
+    <div id="donHint" class="hint mut">Choose a donor to check eligibility.</div>
+    <div class="ferr"></div>
+    <button class="btn" type="submit" ${open.length ? '' : raw('disabled')}>Record donation</button>
+  </form>
+  <section class="card"><div class="row"><h2 class="grow">Donations</h2>
+    <label style="margin:0;min-width:180px"><select data-pickcamp><option value="">All camps</option>${S.camps.map(c => html`<option value="${c.camp_id}" ${String(c.camp_id) === S.f.donCamp ? raw('selected') : ''}>${c.camp_name}</option>`)}</select></label>
+    <button class="btn light sm no-print" data-act="export" data-what="donations">Export CSV</button></div>
+    ${list.length ? html`<div class="scroll"><table><thead><tr><th>Date</th><th>Donor</th><th>Group</th><th>Camp</th><th>Hb</th></tr></thead><tbody>
+      ${list.map(x => { const d = dm[x.donor_id] || {}, c = cm[x.camp_id] || {}; return html`<tr><td>${fmt(x.donated_on)}</td><td>${d.full_name}</td><td>${d.blood_group}</td><td>${c.camp_name}</td><td>${x.hb_level}</td></tr>`; })}</tbody></table></div>`
+      : html`<div class="empty-note">No donation to show.</div>`}</section>`;
+}
+function hintDonation() {
+  const f = $('form[data-form=donation]'), h = $('#donHint'); if (!f || !h) return;
+  const d = resolveDonor(f.elements.donor.value), hb = parseFloat(f.elements.hb.value);
+  if (!d) { h.className = 'hint mut'; h.textContent = 'Choose a donor to check eligibility.'; return; }
+  const e = eligibility(d);
+  if (!e.ok) { h.className = 'hint bad'; h.textContent = e.note; }
+  else if (!isNaN(hb) && hb < RULE.minHb) { h.className = 'hint bad'; h.textContent = `${d.full_name} cannot donate: haemoglobin ${hb} is below ${RULE.minHb}.`; }
+  else { h.className = 'hint ok'; h.textContent = e.note + ` Blood group ${d.blood_group}.`; }
+}
+
+/* ---------- Blood bank ---------- */
+function vBank() {
+  const max = Math.max(1, ...S.stock.map(s => s.units_available));
+  return html`
+  <h2 style="font-size:20px;margin-bottom:12px">Blood bank</h2>
+  <section class="card"><h2>Stock</h2><div class="stockgrid">${S.stock.map(s => { const l = level(s.units_available);
+    return html`<div class="sg ${l.k}"><div class="g">${s.blood_group}</div><div class="u">${s.units_available} <small>unit${s.units_available === 1 ? '' : 's'}</small></div><div class="bar"><i style="width:${s.units_available / max * 100}%"></i></div>
+      <div class="row" style="justify-content:space-between"><span class="chip ${l.k}">${l.t}</span><button class="btn light sm" data-act="adjust" data-g="${s.blood_group}" title="Adjust stock">±</button></div></div>`; })}</div>
+    <p class="muted" style="margin-bottom:0">Stock rises automatically with every donation and falls with every issue. Use ± only to enter an opening balance or correct a mistake.</p></section>
+  <div class="grid g2">
+    <form class="card" data-form="issue" autocomplete="off"><h2>Issue blood to a hospital</h2>
+      <div class="form2"><label>Blood group<select name="group" required><option value="">Select…</option>${groupOpts()}</select></label>
+        <label>Units<input name="units" type="number" min="1" max="50" required></label></div>
+      <label>Hospital<input name="hospital" maxlength="80" required></label>
+      <div id="issHint" class="hint mut"></div><div class="ferr"></div><button class="btn" type="submit">Issue blood</button></form>
+    <section class="card"><h2>Compatible groups</h2>
+      <label>Patient's blood group<select id="compatSel" data-compat>${groupOpts('A+')}</select></label><div id="compatOut"></div></section>
+  </div>
+  <section class="card"><div class="row"><h2 class="grow">Issue history</h2><button class="btn light sm no-print" data-act="export" data-what="issues">Export CSV</button></div>
+    ${S.issues.length ? html`<div class="scroll"><table><thead><tr><th>No</th><th>Date</th><th>Group</th><th>Units</th><th>Hospital</th></tr></thead><tbody>
+      ${S.issues.map(i => html`<tr><td>${i.issue_id}</td><td>${fmt(i.issued_on)}</td><td>${i.blood_group}</td><td>${i.units}</td><td>${i.hospital}</td></tr>`)}</tbody></table></div>`
+      : html`<div class="empty-note">No blood issued yet.</div>`}</section>`;
+}
+function hintIssue() {
+  const f = $('form[data-form=issue]'), h = $('#issHint'); if (!f || !h) return;
+  const g = f.elements.group.value, u = parseInt(f.elements.units.value, 10); if (!g) { h.className = 'hint mut'; h.textContent = ''; return; }
+  const have = (S.stock.find(s => s.blood_group === g) || {}).units_available || 0;
+  if (!isNaN(u) && u > have) { h.className = 'hint bad'; h.textContent = `Only ${have} unit(s) of ${g} available.`; }
+  else { h.className = 'hint ok'; h.textContent = `${have} unit(s) of ${g} in stock.`; }
+}
+function drawCompat() {
+  const sel = $('#compatSel'), out = $('#compatOut'); if (!sel || !out) return;
+  const g = sel.value, use = RECEIVE_FROM[g], st = Object.fromEntries(S.stock.map(s => [s.blood_group, s.units_available])), total = sum(use, x => st[x]);
+  const order = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
+  put(out, html`
+    <p class="hint ${total ? 'ok' : 'bad'}">Patient group ${g} can receive: ${use.join(', ')}. ${total ? `${total} unit(s) available in these groups.` : 'No unit available in these groups.'}</p>
+    <div class="scroll"><table class="cm"><thead><tr><th></th>${order.map(r => html`<th>${r}</th>`)}</tr></thead><tbody>
+    ${order.map(d => html`<tr><th>${d}</th>${order.map(r => html`<td class="${RECEIVE_FROM[r].includes(d) ? 'y' : ''} ${r === g ? 'me' : ''}">${RECEIVE_FROM[r].includes(d) ? '✓' : ''}</td>`)}</tr>`)}
+    </tbody></table></div><p class="muted" style="text-align:center;margin:0">Rows = donor group · Columns = patient group</p>`);
+}
+
+/* ---------- Reports ---------- */
+function vReports() {
+  const cnt = {}; S.donations.forEach(x => cnt[x.camp_id] = (cnt[x.camp_id] || 0) + 1);
+  const per = {}; S.donations.forEach(x => per[x.donor_id] = (per[x.donor_id] || 0) + 1);
+  const dm = donorMap();
+  const top = Object.entries(per).map(([id, n]) => ({ d: dm[id], n })).filter(x => x.d).sort((a, b) => b.n - a.n || a.d.full_name.localeCompare(b.d.full_name)).slice(0, 5);
+  const gc = GROUPS.map(g => ({ g, n: S.donors.filter(d => d.blood_group === g).length })).sort((a, b) => b.n - a.n || a.g.localeCompare(b.g));
+  const mx = Math.max(1, ...gc.map(x => x.n));
+  return html`
+  <div class="row" style="margin-bottom:12px"><h2 class="grow" style="font-size:20px">Reports</h2><button class="btn light sm no-print" data-act="print">Print</button></div>
+  <section class="card"><h2>Camp summary</h2>${S.camps.length ? html`<div class="scroll"><table><thead><tr><th>Camp</th><th>Date</th><th>Status</th><th>Donors</th><th>Units collected</th></tr></thead><tbody>
+    ${S.camps.slice().sort((a, b) => a.camp_date < b.camp_date ? -1 : 1).map(c => html`<tr><td>${c.camp_name}</td><td>${fmt(c.camp_date)}</td><td>${c.status}</td><td>${cnt[c.camp_id] || 0}</td><td>${cnt[c.camp_id] || 0}</td></tr>`)}</tbody></table></div>` : html`<div class="empty-note">No camp yet.</div>`}</section>
+  <div class="grid g2">
+    <section class="card"><h2>Top 5 donors</h2>${top.length ? html`<table><thead><tr><th>Donor</th><th>Group</th><th>Donations</th></tr></thead><tbody>${top.map(x => html`<tr><td>${x.d.full_name}</td><td>${x.d.blood_group}</td><td>${x.n}</td></tr>`)}</tbody></table>` : html`<div class="empty-note">No donation yet.</div>`}</section>
+    <section class="card"><h2>Donors per blood group</h2><div class="bars">${gc.map(x => html`<div class="bl"><b>${x.g}</b><div class="bt"><i style="width:${x.n / mx * 100}%"></i></div><span>${x.n}</span></div>`)}</div></section>
+  </div>`;
+}
+
+/* ---------- Team ---------- */
+function vTeam() {
+  return html`<h2 style="font-size:20px;margin-bottom:12px">Organiser team</h2>
+  <section class="card"><h2>Organisers</h2><div id="teamList"><div class="muted">Loading…</div></div></section>
+  <form class="card" data-form="staff"><h2>Add an organiser</h2>
+    <p class="muted">The person must first create an account on this website (Organiser login → Create account). Then enter the same e-mail here.</p>
+    <label>E-mail<input name="email" type="email" required></label><div class="ferr"></div><button class="btn" type="submit">Add organiser</button></form>`;
+}
+async function loadTeam() {
+  const box = $('#teamList'); if (!box) return;
+  try { const rows = await rpc('ll_list_staff'); put(box, html`<table><thead><tr><th>E-mail</th><th>Added</th></tr></thead><tbody>${rows.map(r => html`<tr><td>${r.email}</td><td>${fmt(r.added_at)}</td></tr>`)}</tbody></table>`); }
+  catch (e) { put(box, html`<div class="ferr">${e.message}</div>`); }
+}
+
+/* =====================  6. ACTIONS (clicks) & FORMS (submits)  ===================== */
+async function refreshData(msg) { await loadAll(); renderView(); if (msg) toast(msg); }
+const ACT = {
+  'login': () => loginModal('in'),
+  'login-tab': d => loginModal(d.tab),
+  'close-modal': closeModal,
+  'modal-bg': (d, t, e) => { if (e.target === t) closeModal(); },
+  'scroll-register': (d, t, e) => { e.preventDefault(); $('#register').scrollIntoView({ behavior: 'smooth' }); },
+  'reload-public': loadPublicStock,
+  'reset-cfg': (d, t, e) => { e.preventDefault(); if (confirm('Disconnect from this database and enter a different one?')) { localStorage.removeItem(LSK); location.reload(); } },
+  'logout': async () => { await sb.auth.signOut(); },
+  'claim': async () => { const ok = await rpc('ll_claim_admin'); if (ok) { toast('You are now the organiser.'); await enter(); } else toast('This account is not the owner account. Ask an organiser to add your e-mail in the Team page.', 'err'); },
+  'refresh': async () => { await refreshData('Updated.'); },
+  'add-donor': () => openModal('Add a donor', donorForm('add-donor', null)),
+  'edit-donor': d => { const x = S.donors.find(v => v.donor_id === Number(d.id)); if (x) openModal('Edit donor', donorForm('edit-donor', x)); },
+  'del-donor': async d => { const x = S.donors.find(v => v.donor_id === Number(d.id)); if (!x || !confirm(`Remove ${x.full_name}? This cannot be undone.`)) return; const m = await rpc('ll_remove_donor', { p_id: x.donor_id }); await refreshData(m); },
+  'add-camp': () => openModal('New donation camp', html`<form data-form="camp"><label>Camp name<input name="name" maxlength="80" required></label><label>Venue<input name="venue" maxlength="80" required></label><label>Date<input name="date" type="date" required></label><div class="ferr"></div><button class="btn" type="submit" style="width:100%">Create camp</button></form>`),
+  'close-camp': async d => { const c = S.camps.find(v => v.camp_id === Number(d.id)); if (!c || !confirm(`Close “${c.camp_name}”? No more donations can be added.`)) return; await guard(await sb.from('ll_camps').update({ status: 'Closed' }).eq('camp_id', c.camp_id)); await refreshData('Camp closed.'); },
+  'del-camp': async d => { const c = S.camps.find(v => v.camp_id === Number(d.id)); if (!c || !confirm(`Delete “${c.camp_name}”?`)) return; await guard(await sb.from('ll_camps').delete().eq('camp_id', c.camp_id)); await refreshData('Camp deleted.'); },
+  'pick-camp': d => { S.pickCamp = d.id; },
+  'camp-donations': d => { S.f.donCamp = String(d.id); },
+  'adjust': d => openModal(`Adjust ${d.g} stock`, html`<form data-form="adjust"><input type="hidden" name="group" value="${d.g}">
+      <label>Change in units <span class="muted">(+ to add, − to remove)</span><input name="delta" type="number" step="1" min="-500" max="500" required></label>
+      <label>Reason<input name="reason" maxlength="80" placeholder="e.g. Opening balance" required></label><div class="ferr"></div><button class="btn" type="submit" style="width:100%">Save</button></form>`),
+  'export': d => exportCSV(d.what),
+  'print': () => window.print()
+};
+
+const FORM = {
+  'setup': async (f, v) => {
+    const url = v.url.trim().replace(/\/+$/, ''), key = v.key.trim();
+    if (!/^https:\/\/[^\s/]+$/.test(url)) throw new Error('Enter the full Project URL starting with https://');
+    localStorage.setItem(LSK, JSON.stringify({ url, key })); location.reload();
+  },
+  'signin': async (f, v) => { const { error } = await sb.auth.signInWithPassword({ email: v.email.trim(), password: v.password }); if (error) throw new Error(friendly(error)); closeModal(); },
+  'signup': async (f, v) => {
+    const { data, error } = await sb.auth.signUp({ email: v.email.trim(), password: v.password }); if (error) throw new Error(friendly(error));
+    closeModal(); if (!data.session) toast('Account created. Check your e-mail to confirm it, then sign in.'); else toast('Account created.');
+  },
+  'public-register': async (f, v) => {
+    const msg = await rpc('ll_register_donor', { p_name: v.name, p_group: v.group, p_phone: v.phone, p_city: v.city, p_birth: v.birth, p_last: v.last || null });
+    f.reset(); toast(msg); loadPublicStock();
+  },
+  'add-donor': async (f, v) => {
+    const msg = await rpc('ll_register_donor', { p_name: v.name, p_group: v.group, p_phone: v.phone, p_city: v.city, p_birth: v.birth, p_last: v.last || null });
+    closeModal(); await refreshData(msg);
+  },
+  'edit-donor': async (f, v) => {
+    await guard(await sb.from('ll_donors').update({ full_name: v.name, blood_group: v.group, phone: v.phone, city: v.city, birth_date: v.birth, last_donation: v.last || null }).eq('donor_id', Number(v.id)));
+    closeModal(); await refreshData('Donor updated.');
+  },
+  'camp': async (f, v) => {
+    await guard(await sb.from('ll_camps').insert({ camp_name: v.name.trim(), venue: v.venue.trim(), camp_date: v.date }));
+    closeModal(); await refreshData('Camp created. Status: Open');
+  },
+  'donation': async (f, v) => {
+    const d = resolveDonor(v.donor); if (!d) throw new Error('Choose a donor from the list (type the name or #ID).');
+    const msg = await rpc('ll_record_donation', { p_camp: Number(v.camp), p_donor: d.donor_id, p_hb: Number(v.hb) });
+    f.reset(); await refreshData(msg);
+  },
+  'issue': async (f, v) => {
+    const msg = await rpc('ll_issue_blood', { p_group: v.group, p_units: Number(v.units), p_hospital: v.hospital });
+    await refreshData(msg);
+  },
+  'adjust': async (f, v) => { const msg = await rpc('ll_adjust_stock', { p_group: v.group, p_delta: Number(v.delta), p_reason: v.reason }); closeModal(); await refreshData(msg); },
+  'staff': async (f, v) => { const msg = await rpc('ll_add_staff', { p_email: v.email }); f.reset(); toast(msg); loadTeam(); }
+};
+
+function exportCSV(what) {
+  const q = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const dm = donorMap(), cm = campMap(); let cols, rows;
+  if (what === 'donors') { cols = [['ID', r => r.donor_id], ['Name', r => r.full_name], ['Blood group', r => r.blood_group], ['Phone', r => r.phone], ['City', r => r.city], ['Date of birth', r => r.birth_date], ['Age', r => ageOf(r.birth_date)], ['Last donation', r => r.last_donation], ['Registered on', r => r.registered_on], ['Source', r => r.source]]; rows = S.donors; }
+  else if (what === 'donations') { cols = [['No', r => r.donation_id], ['Date', r => r.donated_on], ['Donor', r => (dm[r.donor_id] || {}).full_name], ['Group', r => (dm[r.donor_id] || {}).blood_group], ['Camp', r => (cm[r.camp_id] || {}).camp_name], ['Haemoglobin', r => r.hb_level], ['Units', r => r.units]]; rows = S.donations; }
+  else { cols = [['No', r => r.issue_id], ['Date', r => r.issued_on], ['Blood group', r => r.blood_group], ['Units', r => r.units], ['Hospital', r => r.hospital]]; rows = S.issues; }
+  const text = [cols.map(c => q(c[0])).join(','), ...rows.map(r => cols.map(c => q(c[1](r))).join(','))].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }));
+  a.download = `lifeline-${what}-${todayISO()}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* =====================  7. EVENTS  ===================== */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const fn = ACT[t.dataset.act]; if (!fn) return;
+  if (t.tagName === 'BUTTON') t.disabled = true;
+  try { await fn(t.dataset, t, e); } catch (err) { toast(err.message || String(err), 'err'); }
+  finally { if (t.isConnected && t.tagName === 'BUTTON') t.disabled = false; }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault(); const h = FORM[f.dataset.form]; if (!h) return;
+  const btn = f.querySelector('button[type=submit]'), err = f.querySelector('.ferr');
+  if (err) err.textContent = ''; if (btn) btn.disabled = true;
+  try { await h(f, Object.fromEntries(new FormData(f))); }
+  catch (x) { const m = x.message || String(x); if (err) err.textContent = m; toast(m, 'err'); }
+  finally { if (btn && btn.isConnected) btn.disabled = false; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.filter) { S.f[t.dataset.filter] = t.type === 'checkbox' ? t.checked : t.value; refreshDonorList(); }
+  if (t.matches && t.matches('[data-pickcamp]')) { S.f.donCamp = t.value; renderView(); }
+  if (t.matches && t.matches('[data-compat]')) drawCompat();
+  if (t.closest && t.closest('form[data-form=donation]')) hintDonation();
+  if (t.closest && t.closest('form[data-form=issue]')) hintIssue();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', () => {
+  if (!S.staff) return;
+  const r = (location.hash || '#dashboard').slice(1);
+  S.route = ['dashboard', 'donors', 'camps', 'donate', 'bank', 'reports', 'team'].includes(r) ? r : 'dashboard';
+  renderShell(); window.scrollTo(0, 0);
+});
+
+/* =====================  8. START  ===================== */
+async function enter() {
+  const { data } = await sb.auth.getSession(); S.session = data.session;
+  if (!S.session) { S.staff = false; return renderPublic(); }
+  try { S.staff = !!(await rpc('ll_is_staff')); } catch (e) { S.staff = false; }
+  if (!S.staff) return renderPending();
+  put($('#app'), html`<div class="loading">Loading your records…</div>`);
+  try { await loadAll(); } catch (e) { toast(e.message, 'err'); }
+  const r = (location.hash || '#dashboard').slice(1);
+  S.route = ['dashboard', 'donors', 'camps', 'donate', 'bank', 'reports', 'team'].includes(r) ? r : 'dashboard';
+  renderShell();
+}
+
+function boot() {
+  let cfg = CONFIG.url && CONFIG.key ? CONFIG : null;
+  if (!cfg) { try { const c = JSON.parse(localStorage.getItem(LSK) || 'null'); if (c && c.url && c.key) cfg = c; } catch (e) { } }
+  S.cfg = cfg;
+  if (!cfg) return renderSetup();
+  if (!window.supabase || !window.supabase.createClient) { put($('#app'), html`<main class="wrap"><section class="card"><h2>Could not load the database library</h2><p>Check your internet connection and reload the page.</p></section></main>`); return; }
+  sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  let lastUser = undefined;
+  sb.auth.onAuthStateChange((event, session) => {
+    const uid = session ? session.user.id : null;
+    if (event === 'SIGNED_OUT') { lastUser = null; S.staff = false; closeModal(); setTimeout(enter, 0); }
+    else if (event === 'SIGNED_IN' && uid !== lastUser) { lastUser = uid; closeModal(); setTimeout(enter, 0); }
+  });
+  enter();
+}
+boot();
+})();
+</script>
+</body>
+</html>
